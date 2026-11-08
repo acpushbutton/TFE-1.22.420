@@ -106,6 +106,9 @@ namespace LevelEditor
 		bool showAnim = false;
 		bool playAnim = false;
 		bool wasSelecting = false;
+		bool deletePressed = false;
+		bool deleteItem = false;
+
 		f32 time = 0.0f;
 	};
 	
@@ -1791,20 +1794,37 @@ namespace LevelEditor
 		}
 	}
 
+	void editor_deleteInfItem(s32 infItemIndex)
+	{
+		Editor_InfItem* infItem = &s_levelInf.item[infItemIndex];
+
+		for (size_t i = 0; i < infItem->classData.size(); i++)
+		{
+			Editor_InfClass* infClass = infItem->classData[i];
+			freeInfClass(infClass);
+		}
+
+		s_levelInf.item.erase(s_levelInf.item.begin() + infItemIndex);
+	}
+
 	void findInfChangesForHistory()
 	{
-		s32 editedItemIndex = -1;
-		s32 index = 0;
+		if (s_infEditor.item == nullptr) { return; }
+		
+		s32 editedItemIndex = (s32)(s_infEditor.item - s_levelInf.item.data());
 		
 		s_infModified.matches.clear();
 		s_infModified.deleteIndexes.clear();
 		s_infModified.modifiedIndexes.clear();
 		s_infModified.newIndexes.clear();
 		
-
-		if (s_infEditor.item != nullptr)
+		if (s_infEditor.deleteItem)
 		{
-			editedItemIndex = (s32)(s_infEditor.item - s_levelInf.item.data());
+			editor_deleteInfItem(editedItemIndex);
+			
+		}
+		else
+		{
 			if (editedItemIndex >= s_infItemBaseline.totalItemCount)
 			{
 				// New item. Any class data is assumed new entries.
@@ -1885,10 +1905,6 @@ namespace LevelEditor
 				
 				cmd_infModifySnapshot(LName_Inf_Change, editedItemIndex);
 			}
-		}
-		else
-		{
-			// Test for delete case
 		}
 	}
 
@@ -4539,6 +4555,30 @@ namespace LevelEditor
 		}
 	}
 
+	bool editor_infEdit_deleteButton()
+	{
+		ImGui::SameLine(0.0f, 32.0f);
+		ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{ 0.4f, 0.0f, 0.0f, 0.8f });
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4{ 0.4f, 0.0f, 0.0f, 0.6f });
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4{ 0.4f, 0.0f, 0.0f, 0.4f });
+		if (s_infEditor.deletePressed)
+		{
+			if (ImGui::Button("Confirm?"))
+			{
+				s_infEditor.deleteItem = true;
+			}
+		}
+		else
+		{
+			if (ImGui::Button("Delete"))
+			{
+				s_infEditor.deletePressed = true;
+			}
+		}
+		ImGui::PopStyleColor(3);
+		return s_infEditor.deleteItem;
+	}
+
 	bool editor_infEdit()
 	{
 		DisplayInfo info;
@@ -4604,6 +4644,10 @@ namespace LevelEditor
 				if (s_infEditor.itemWallIndex < 0)
 				{
 					ImGui::Text("Item: %s, Sector ID: %d", s_infEditor.item->name.c_str(), s_infEditor.sector->id);
+					if (editor_infEdit_deleteButton())
+					{
+						active = false; // Delete confirmed
+					}
 					ImGui::Separator();
 
 					if (editor_button("+"))
@@ -4647,6 +4691,10 @@ namespace LevelEditor
 				else
 				{
 					ImGui::Text("Item: %s, Sector ID: %d, Wall ID: %d", s_infEditor.item->name.c_str(), s_infEditor.sector->id, s_infEditor.itemWallIndex);
+					if (editor_infEdit_deleteButton())
+					{
+						active = false;
+					}
 					ImGui::Separator();
 
 					// No combobox here since only one option is available - trigger.
