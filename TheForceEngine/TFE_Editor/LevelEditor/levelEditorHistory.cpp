@@ -32,7 +32,7 @@ namespace LevelEditor
 		LCmd_LevelNote_Snapshot,
 		LCmd_Inf_Create_Snapshot,
 		LCmd_Inf_Modify_Snapshot,
-		//LCmd_Inf_Delete_Snapshot,
+		LCmd_Inf_Delete_Snapshot,
 		LCmd_Count
 	};
 
@@ -53,6 +53,7 @@ namespace LevelEditor
 	void cmd_applyLevelNoteSnapshot();
 	void cmd_applyInfCreateSnapshot();
 	void cmd_applyInfModifySnapshot();
+	void cmd_applyInfDeleteSnapshot();
 
 	///////////////////////////////////
 	// API
@@ -71,6 +72,7 @@ namespace LevelEditor
 		history_registerCommand(LCmd_LevelNote_Snapshot, cmd_applyLevelNoteSnapshot);
 		history_registerCommand(LCmd_Inf_Create_Snapshot, cmd_applyInfCreateSnapshot);
 		history_registerCommand(LCmd_Inf_Modify_Snapshot, cmd_applyInfModifySnapshot);
+		history_registerCommand(LCmd_Inf_Delete_Snapshot, cmd_applyInfDeleteSnapshot);
 
 		history_registerName(LName_MoveVertex, "Move Vertice(s)");
 		history_registerName(LName_SetVertex, "Set Vertex Position");
@@ -398,7 +400,27 @@ namespace LevelEditor
 		}
 		CMD_END();
 	}
-		
+
+	void cmd_infDeleteSnapshot(u32 name, s32 index)
+	{
+		s_workBuffer[0].clear();
+		s_workBuffer[1].clear();
+		level_createInfItemDeleteSnapshot(&s_workBuffer[0], (u32)index);
+		if (s_workBuffer[0].empty()) { return; }
+
+		const u32 uncompressedSize = (u32)s_workBuffer[0].size();
+		const u32 compressedSize = compressBuffer();
+		if (!compressedSize) { return; }
+
+		CMD_BEGIN(LCmd_Inf_Delete_Snapshot, name);
+		{
+			hBuffer_addU32(uncompressedSize);
+			hBuffer_addU32(compressedSize);
+			hBuffer_addArrayU8(compressedSize, s_workBuffer[1].data());
+		}
+		CMD_END();
+	}
+
 	////////////////////////////////
 	// History Commands
 	////////////////////////////////
@@ -529,6 +551,19 @@ namespace LevelEditor
 		if (zstd_decompress(s_workBuffer[0].data(), uncompressedSize, compressedData, compressedSize))
 		{
 			level_unpackInfItemModifySnapshot(uncompressedSize, s_workBuffer[0].data());
+		}
+	}
+
+	void cmd_applyInfDeleteSnapshot()
+	{
+		const u32 uncompressedSize = hBuffer_getU32();
+		const u32 compressedSize = hBuffer_getU32();
+		const u8* compressedData = hBuffer_getArrayU8(compressedSize);
+
+		s_workBuffer[0].resize(uncompressedSize);
+		if (zstd_decompress(s_workBuffer[0].data(), uncompressedSize, compressedData, compressedSize))
+		{
+			level_unpackInfItemDeleteSnapshot(uncompressedSize, s_workBuffer[0].data());
 		}
 	}
 

@@ -5636,6 +5636,13 @@ namespace LevelEditor
 		}
 	}
 
+	void level_createInfItemDeleteSnapshot(SnapshotBuffer* buffer, u32 infItemIndex)
+	{
+		setSnapshotWriteBuffer(buffer);
+
+		writeU32(infItemIndex);
+	}
+
 	void level_unpackInfItemModifySnapshot(u32 size, void* data)
 	{
 		setSnapshotReadBuffer((u8*)data, size);
@@ -5707,6 +5714,14 @@ namespace LevelEditor
 				readInfTeleporterFromSnapshot(tele);
 			}
 		}
+	}
+
+	void level_unpackInfItemDeleteSnapshot(u32 size, void* data)
+	{
+		setSnapshotReadBuffer((u8*)data, size);
+
+		u32 infItemIndex = readU32();
+		editor_deleteInfItem((s32)infItemIndex);
 	}
 
 	void level_createInfItemSnapshot(SnapshotBuffer* buffer)

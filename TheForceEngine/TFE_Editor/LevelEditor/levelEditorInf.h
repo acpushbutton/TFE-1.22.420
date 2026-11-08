@@ -339,6 +339,8 @@ namespace LevelEditor
 	void editor_infEditBegin(const char* sectorName, s32 wallIndex = -1);
 	void editor_infEditEnd();
 	bool editor_infEdit();
+	void editor_deleteInfItem(s32 infItemIndex);
+
 	Editor_InfItem* editor_getInfItem(const char* sectorName, s32 wallIndex);
 
 	void editor_writeInfItem(std::string& outStr, const Editor_InfItem* item, const char* curTab);

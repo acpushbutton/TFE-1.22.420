@@ -1796,6 +1796,10 @@ namespace LevelEditor
 
 	void editor_deleteInfItem(s32 infItemIndex)
 	{
+		// Any manual deletions of classes in the INF UI are applied at
+		// that point in time. In theory this doesn't matter, as deleting
+		// INF items by index when re-doing will capture those same
+		// deletions.
 		Editor_InfItem* infItem = &s_levelInf.item[infItemIndex];
 
 		for (size_t i = 0; i < infItem->classData.size(); i++)
@@ -1821,6 +1825,7 @@ namespace LevelEditor
 		if (s_infEditor.deleteItem)
 		{
 			editor_deleteInfItem(editedItemIndex);
+			cmd_infDeleteSnapshot(LName_Inf_Delete, editedItemIndex);
 			
 		}
 		else

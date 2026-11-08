@@ -76,5 +76,5 @@ namespace LevelEditor
 	void cmd_guidelineSingleSnapshot(u32 name, s32 index, bool idChanged);
 	void cmd_infCreateSnapshot(u32 name);
 	void cmd_infModifySnapshot(u32 name, s32 itemIndex);
-	// void cmd_infDeleteSnapshot(u32 name, u32 itemIndex);
+	void cmd_infDeleteSnapshot(u32 name, s32 itemIndex);
 }
