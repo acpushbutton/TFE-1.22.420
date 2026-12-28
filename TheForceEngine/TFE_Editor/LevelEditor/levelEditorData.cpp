@@ -5586,6 +5586,8 @@ namespace LevelEditor
 		Editor_InfItem* infItem = &s_levelInf.item[itemIndex];
 		u32 classCount = (u32)infItem->classData.size();
 		writeU32(itemIndex);
+		writeString(infItem->name);
+		writeS32(infItem->wallNum);
 		writeU32(classCount);
 		s32 deletedSize = (s32)s_infModified.deleteIndexes.size();
 		s32 modifiedSize = (s32)s_infModified.modifiedIndexes.size();
@@ -5650,6 +5652,8 @@ namespace LevelEditor
 		const u32 itemIndex = readU32();
 		assert(itemIndex < (u32)s_levelInf.item.size());
 		Editor_InfItem* infItem = &s_levelInf.item[itemIndex];
+		readString(infItem->name);
+		infItem->wallNum = readS32();
 		const u32 classCount = readU32();
 
 		const s32 deletedIndexCount = readS32(); // Existing item.classData indexes

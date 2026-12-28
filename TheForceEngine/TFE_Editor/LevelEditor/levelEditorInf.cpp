@@ -1843,6 +1843,7 @@ namespace LevelEditor
 				Editor_InfClass* afterItemClass = nullptr;
 				u32 beforeItemId = 0;
 				u32 afterItemId = 0;
+				bool infItemChanged = s_infEditor.item->name != s_infItemBaseline.name || s_infEditor.item->wallNum != s_infItemBaseline.wallNum; // INF Item, as opposed to classData
 
 				bool found = false;
 				s32 oldClassDataSize = (s32)s_infItemBaseline.classData.size();
@@ -1902,7 +1903,7 @@ namespace LevelEditor
 					}
 				}
 
-				if (s_infModified.deleteIndexes.size() == 0 && s_infModified.modifiedIndexes.size() == 0 && s_infModified.newIndexes.size() == 0)
+				if (s_infModified.deleteIndexes.size() == 0 && s_infModified.modifiedIndexes.size() == 0 && s_infModified.newIndexes.size() == 0 && !infItemChanged)
 				{
 					assert(isClassIndexesMatched());
 					return; // no changes
@@ -4695,7 +4696,26 @@ namespace LevelEditor
 				}
 				else
 				{
-					ImGui::Text("Item: %s, Sector ID: %d, Wall ID: %d", s_infEditor.item->name.c_str(), s_infEditor.sector->id, s_infEditor.itemWallIndex);
+					ImGui::Text("Item:");
+					ImGui::SameLine();
+					char infNameBuffer[256] = { 0 };
+					strcpy(infNameBuffer, s_infEditor.item->name.c_str());
+					ImGui::SetNextItemWidth(160.0f);
+					if (ImGui::InputText("##INFName", infNameBuffer, 256))
+					{
+						s_infEditor.item->name = infNameBuffer;
+					}
+					ImGui::SameLine();
+					ImGui::Text("Sector ID : %d, Wall ID : ", s_infEditor.sector->id);
+					ImGui::SameLine();
+					ImGui::SetNextItemWidth(96.0f);
+
+					if (ImGui::InputInt("##INFWallId", &s_infEditor.item->wallNum))
+					{
+						s_infEditor.item->wallNum = std::min(s_infEditor.item->wallNum, (s32)s_infEditor.sector->walls.size() - 1);
+						s_infEditor.item->wallNum = std::max(s_infEditor.item->wallNum, 0);
+					}
+
 					if (editor_infEdit_deleteButton())
 					{
 						active = false;
