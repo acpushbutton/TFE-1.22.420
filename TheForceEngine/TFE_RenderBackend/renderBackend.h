@@ -104,6 +104,8 @@ namespace TFE_RenderBackend
 	void startGifRecording(const char* path, bool skipCountdown = false);
 	void stopGifRecording();
 	void captureScreenToMemory(u32* mem);
+    void minimizeWindow();
+    void restoreWindow();
 
 	void resize(s32 width, s32 height);
 	s32  getDisplayCount();

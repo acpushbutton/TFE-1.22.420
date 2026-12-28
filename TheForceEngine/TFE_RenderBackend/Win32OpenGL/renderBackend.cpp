@@ -454,6 +454,16 @@ namespace TFE_RenderBackend
 		s_screenCapture->captureFrontBufferToMemory(mem);
 	}
 
+    void minimizeWindow()
+    {
+        SDL_MinimizeWindow((SDL_Window*)m_window);
+    }
+
+    void restoreWindow()
+    {
+        SDL_RestoreWindow((SDL_Window*)m_window);
+    }
+
 	void queueScreenshot(const char* screenshotPath)
 	{
 		strcpy(s_screenshotPath, screenshotPath);
